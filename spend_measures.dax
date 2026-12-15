@@ -1,0 +1,37 @@
+// Power BI measures for the Business Spend Dashboard (sample definitions).
+// Table name in this sample: Spend
+// Columns: request_amount_usd, savings_usd, contract_amount_usd, category,
+//          supplier_id, supplier_name, contract_id, year, quarter, status, request_id
+
+// Total spend in the selected filters
+Total Spend = SUM(Spend[request_amount_usd])
+
+// Total savings in the selected filters
+Total Savings = SUM(Spend[savings_usd])
+
+// Savings as a share of spend
+Savings % = DIVIDE([Total Savings], [Total Spend])
+
+// Total contract value for the selected request
+Contracted Value = SUM(Spend[contract_amount_usd])
+
+// How far spend is below the contract value
+Spend vs Contract = [Total Spend] - [Contracted Value]
+
+// Number of spend requests
+Request Count = COUNTROWS(Spend)
+
+// Average request value
+Average Request = DIVIDE([Total Spend], [Request Count])
+
+// Number of approved requests
+Approved Requests =
+CALCULATE([Request Count], Spend[status] = "Approved")
+
+// Spend for the same period last year
+Spend Last Year =
+CALCULATE([Total Spend], SAMEPERIODLASTYEAR('Date'[Date]))
+
+// Year-over-year change in spend
+Spend YoY % =
+DIVIDE([Total Spend] - [Spend Last Year], [Spend Last Year])
